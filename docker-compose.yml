@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  user-db:
+    image: mysql:8.0
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: user_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - user_db_data:/var/lib/mysql
+
+  task-db:
+    image: mysql:8.0
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: task_db
+    ports:
+      - "3308:3306"
+    volumes:
+      - task_db_data:/var/lib/mysql
+
+  user-service:
+    build: ./user-service
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_HOST=user-db
+      - DATABASE_PORT=3306
+      - DATABASE_USERNAME=root
+      - DATABASE_PASSWORD=password
+      - DATABASE_NAME=user_db
+    depends_on:
+      - user-db
+
+  task-service:
+    build: ./task-service
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_HOST=task-db
+      - DATABASE_PORT=3306
+      - DATABASE_USERNAME=root
+      - DATABASE_PASSWORD=password
+      - DATABASE_NAME=task_db
+    depends_on:
+      - task-db
+
+volumes:
+  user_db_data:
+  task_db_data:
